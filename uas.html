@@ -1,0 +1,191 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>UAS Alpro | Sistem Biaya Penggunaan Laboratorium</title>
+    <link rel="stylesheet" href="css/uas.css">
+</head>
+<body>
+
+    <header class="site-header">
+        <div class="container">
+            <h1>UAS Algoritma dan Pengantar Pemrograman</h1>
+            <p>Pengembangan Sistem Biaya Penggunaan Laboratorium</p>
+            <nav>
+                <a href="index.html">Halaman UTS</a>
+                <a href="#identitas">Identitas</a>
+                <a href="#evaluasi">Evaluasi UTS</a>
+                <a href="#perancangan">Perancangan</a>
+                <a href="#implementasi">Implementasi</a>
+                <a href="#pengujian">Pengujian</a>
+            </nav>
+        </div>
+    </header>
+
+    <main class="container">
+
+        <section class="hero">
+            <h2>Pengembangan Sistem Biaya Penggunaan Laboratorium</h2>
+            <p>
+                Pengembangan lanjutan dari Studi Kasus 08 UTS dengan menerapkan
+                konsep pemrograman berorientasi objek menggunakan bahasa C++.
+            </p>
+        </section>
+
+        <section id="identitas" class="section">
+            <h2>1. Identitas Proyek</h2>
+            <div class="content">
+                <p><strong>Mata Kuliah:</strong> SSI1144 Algoritma dan Pengantar Pemrograman</p>
+                <p><strong>Studi Kasus:</strong> Sistem Biaya Penggunaan Laboratorium</p>
+                <p><strong>Versi:</strong> UAS - v2.0</p>
+                <p><strong>Bahasa Pemrograman:</strong> C++</p>
+                <p><strong>Metode Pengembangan:</strong> Pemrograman Berorientasi Objek (OOP)</p>
+            </div>
+        </section>
+
+        <section id="evaluasi" class="section">
+            <h2>2. Evaluasi Program UTS</h2>
+            <div class="content">
+                <p>
+                    Pada tahap UTS, sistem biaya penggunaan laboratorium
+                    dikembangkan menggunakan pendekatan pemrograman prosedural.
+                    Program telah menerapkan variabel, percabangan, perulangan,
+                    fungsi, serta perhitungan biaya berdasarkan ketentuan studi kasus.
+                </p>
+                <p>
+                    Pengembangan pada tahap UAS dilakukan untuk meningkatkan
+                    struktur dan pengelolaan program melalui penerapan konsep
+                    pemrograman berorientasi objek.
+                </p>
+            </div>
+        </section>
+
+        <section id="perancangan" class="section">
+            <h2>3. Perancangan Sistem</h2>
+            <div class="content">
+                <p>
+                    Sistem dikembangkan menggunakan tiga class utama, yaitu
+                    PenggunaLaboratorium sebagai parent class,
+                    PenggunaInternal sebagai child class, dan
+                    PenggunaEksternal sebagai child class.
+                </p>
+
+                
+<div class="diagram-container">
+    <h3>Class Diagram</h3>
+    <pre class="mermaid">
+classDiagram
+    class PenggunaLaboratorium {
+        -string kodePenggunaan
+        -string namaKelompok
+        -double durasi
+        -int jenisHari
+        -int statusKerusakan
+        -double totalBiaya
+        -double totalDiskon
+        -double totalDenda
+        +setData()
+        +getKodePenggunaan()
+        +getNamaKelompok()
+        +getDurasi()
+        +hitungBiaya()*
+        +getJenisPengguna()*
+        +tampilkanData()
+    }
+
+    class PenggunaInternal {
+        +hitungBiaya()
+        +getJenisPengguna()
+    }
+
+    class PenggunaEksternal {
+        +hitungBiaya()
+        +getJenisPengguna()
+    }
+
+    class LaboratoriumManager {
+        -int KAPASITAS
+        -PenggunaLaboratorium* data[50]
+        -int jumlahData
+        -cariIndex()
+        +tambahData()
+        +tampilkanSemua()
+        +cariData()
+        +editData()
+        +prosesPerhitungan()
+        +tampilkanRekap()
+        +informasiAplikasi()
+    }
+
+    PenggunaLaboratorium <|-- PenggunaInternal
+    PenggunaLaboratorium <|-- PenggunaEksternal
+    LaboratoriumManager o-- PenggunaLaboratorium
+    </pre>
+</div>
+
+            </div>
+        </section>
+
+        <section id="implementasi" class="section">
+            <h2>4. Implementasi Program</h2>
+            <div class="content">
+                <p>
+                    Program UAS diimplementasikan menggunakan C++ dengan
+                    penerapan class, object, inheritance, encapsulation,
+                    polymorphism, array, perulangan, dan percabangan.
+                </p>
+
+                <h3>Source Code</h3>
+                <p>
+                    <a href="studi_kasus_uas.cpp" target="_blank">
+                        Lihat studi_kasus_uas.cpp
+                    </a>
+                </p>
+
+                <h3>Perintah Kompilasi</h3>
+                <pre><code>g++ studi_kasus_uas.cpp -o studi_kasus_uas</code></pre>
+
+                <h3>Perintah Menjalankan Program</h3>
+                <pre><code>.\studi_kasus_uas.exe</code></pre>
+            </div>
+        </section>
+
+        <section id="pengujian" class="section">
+            <h2>5. Pengujian Sistem</h2>
+            <div class="content">
+                <p>
+                    Pengujian dilakukan untuk memastikan setiap fitur sistem
+                    berjalan sesuai kebutuhan, termasuk penambahan data,
+                    pencarian, pengubahan data, perhitungan biaya, dan rekapitulasi.
+                </p>
+
+                <p>
+                    Tabel pengujian dan hasil eksekusi akan ditambahkan setelah
+                    seluruh skenario pengujian program selesai dilakukan.
+                </p>
+            </div>
+        </section>
+
+    </main>
+
+    <footer class="site-footer">
+        <div class="container">
+            <p>SSI1144 Algoritma dan Pengantar Pemrograman</p>
+            <p>Program Studi Sistem Informasi</p>
+        </div>
+    </footer>
+
+<script type="module">
+    import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs';
+
+    mermaid.initialize({
+        startOnLoad: true,
+        theme: 'default',
+        securityLevel: 'strict'
+    });
+</script>
+
+</body>
+</html>
