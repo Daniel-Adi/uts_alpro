@@ -18,6 +18,7 @@ private:
     double durasi;
     int jenisHari;
     int statusKerusakan;
+    int statusPembayaran;
     double totalBiaya;
     double totalDiskon;
     double totalDenda;
@@ -30,7 +31,8 @@ protected:
         if (durasi <= 2) {
             biayaDasar = durasi * 50000;
         } else {
-            biayaDasar = (2 * 50000) + ((durasi - 2) * 35000);
+            biayaDasar = (2 * 50000) +
+                         ((durasi - 2) * 35000);
         }
 
         if (jenisHari == 2) {
@@ -40,6 +42,7 @@ protected:
         return biayaDasar;
     }
 
+    // Menghitung denda kerusakan
     double hitungDenda() const {
         if (statusKerusakan == 1) {
             return 100000;
@@ -50,6 +53,7 @@ protected:
         return 0;
     }
 
+    // Menyimpan hasil perhitungan
     void simpanHasil(double diskon, double denda) {
         totalDiskon = diskon;
         totalDenda = denda;
@@ -57,12 +61,14 @@ protected:
     }
 
 public:
+    // Constructor
     PenggunaLaboratorium() {
         kodePenggunaan = "";
         namaKelompok = "";
         durasi = 0;
         jenisHari = 1;
         statusKerusakan = 0;
+        statusPembayaran = 2;
         totalBiaya = 0;
         totalDiskon = 0;
         totalDenda = 0;
@@ -72,12 +78,13 @@ public:
 
     // Mengatur data penggunaan
     void setData(string kode, string nama, double lama,
-                 int hari, int kerusakan) {
+                 int hari, int kerusakan, int pembayaran) {
         kodePenggunaan = kode;
         namaKelompok = nama;
         durasi = lama;
         jenisHari = hari;
         statusKerusakan = kerusakan;
+        statusPembayaran = pembayaran;
     }
 
     // Getter
@@ -101,6 +108,10 @@ public:
         return statusKerusakan;
     }
 
+    int getStatusPembayaran() const {
+        return statusPembayaran;
+    }
+
     double getTotalBiaya() const {
         return totalBiaya;
     }
@@ -113,7 +124,23 @@ public:
         return totalDenda;
     }
 
-    // Method abstrak untuk perhitungan class turunan
+    // Mengambil komponen perhitungan untuk ditampilkan
+    double getBiayaDasar() const {
+        if (durasi <= 2) {
+            return durasi * 50000;
+        }
+        return (2 * 50000) + ((durasi - 2) * 35000);
+    }
+
+    double getTambahanAkhirPekan() const {
+        return (jenisHari == 2) ? getBiayaDasar() * 0.25 : 0;
+    }
+
+    double getSubtotal() const {
+        return getBiayaDasar() + getTambahanAkhirPekan();
+    }
+
+    // Method abstrak
     virtual void hitungBiaya() = 0;
 
     virtual string getJenisPengguna() const = 0;
@@ -121,12 +148,22 @@ public:
     // Menampilkan data penggunaan
     virtual void tampilkanData() const {
         cout << fixed << setprecision(2);
-        cout << "\nKode Penggunaan : " << kodePenggunaan << endl;
-        cout << "Nama Kelompok   : " << namaKelompok << endl;
-        cout << "Jenis Pengguna  : " << getJenisPengguna() << endl;
-        cout << "Durasi          : " << durasi << " jam" << endl;
+
+        cout << "\nKode Penggunaan : "
+             << kodePenggunaan << endl;
+
+        cout << "Nama Kelompok   : "
+             << namaKelompok << endl;
+
+        cout << "Jenis Pengguna  : "
+             << getJenisPengguna() << endl;
+
+        cout << "Durasi          : "
+             << durasi << " jam" << endl;
+
         cout << "Jenis Hari      : "
-             << (jenisHari == 1 ? "Hari Kerja" : "Akhir Pekan") << endl;
+             << (jenisHari == 1 ?
+                 "Hari Kerja" : "Akhir Pekan") << endl;
 
         if (statusKerusakan == 0) {
             cout << "Kerusakan       : Tidak Ada" << endl;
@@ -136,10 +173,30 @@ public:
             cout << "Kerusakan       : Berat" << endl;
         }
 
+        cout << "Pembayaran      : "
+             << (statusPembayaran == 1 ?
+                 "Lunas" : "Belum Lunas") << endl;
+
+        tampilkanRincianBiaya();
+    }
+
+    // Menampilkan langkah perhitungan biaya secara terperinci
+    void tampilkanRincianBiaya() const {
         cout << fixed << setprecision(0);
-        cout << "Diskon          : Rp" << totalDiskon << endl;
-        cout << "Denda           : Rp" << totalDenda << endl;
-        cout << "Total Biaya     : Rp" << totalBiaya << endl;
+        cout << "\nRINCIAN PERHITUNGAN BIAYA\n";
+        cout << "Biaya dasar tarif bertingkat : Rp"
+             << getBiayaDasar() << endl;
+        cout << "Tambahan akhir pekan (25%)  : Rp"
+             << getTambahanAkhirPekan() << endl;
+        cout << "Subtotal sebelum diskon    : Rp"
+             << getSubtotal() << endl;
+        cout << "Diskon pengguna internal   : Rp"
+             << totalDiskon << endl;
+        cout << "Denda kerusakan             : Rp"
+             << totalDenda << endl;
+        cout << "------------------------------------------\n";
+        cout << "TOTAL BIAYA                 : Rp"
+             << totalBiaya << endl;
     }
 };
 
@@ -149,8 +206,10 @@ public:
 
 class PenggunaInternal : public PenggunaLaboratorium {
 public:
+    // Constructor
     PenggunaInternal() : PenggunaLaboratorium() {}
 
+    // Perhitungan biaya pengguna internal
     void hitungBiaya() override {
         double subtotal = hitungSubtotal();
         double diskon = subtotal * 0.15;
@@ -170,8 +229,10 @@ public:
 
 class PenggunaEksternal : public PenggunaLaboratorium {
 public:
+    // Constructor
     PenggunaEksternal() : PenggunaLaboratorium() {}
 
+    // Perhitungan biaya pengguna eksternal
     void hitungBiaya() override {
         double diskon = 0;
         double denda = hitungDenda();
@@ -218,7 +279,8 @@ double bacaDouble(string pesan) {
 
         stringstream ss(input);
 
-        if (ss >> nilai && !(ss >> sisa) && isfinite(nilai)) {
+        if (ss >> nilai && !(ss >> sisa) &&
+            isfinite(nilai)) {
             return nilai;
         }
 
@@ -249,11 +311,12 @@ class LaboratoriumManager {
 private:
     static const int KAPASITAS = 50;
 
-    // Array untuk menyimpan objek pengguna laboratorium
+    // Array pointer untuk menyimpan objek pengguna
     PenggunaLaboratorium* data[KAPASITAS];
 
     int jumlahData;
 
+    // Mencari indeks berdasarkan kode penggunaan
     int cariIndex(string kode) const {
         for (int i = 0; i < jumlahData; i++) {
             if (data[i]->getKodePenggunaan() == kode) {
@@ -265,6 +328,7 @@ private:
     }
 
 public:
+    // Constructor
     LaboratoriumManager() {
         jumlahData = 0;
 
@@ -273,14 +337,14 @@ public:
         }
     }
 
-    // Membersihkan memori objek
+    // Destructor
     ~LaboratoriumManager() {
         for (int i = 0; i < jumlahData; i++) {
             delete data[i];
         }
     }
 
-    // 1. Menambahkan data
+    // 1. Menambahkan data penggunaan
     void tambahData() {
         if (jumlahData >= KAPASITAS) {
             cout << "\nKapasitas data sudah penuh!\n";
@@ -288,6 +352,12 @@ public:
         }
 
         cout << "\n===== TAMBAH DATA PENGGUNA =====\n";
+        cout << "Isi identitas, jenis pengguna, durasi, hari,\n";
+        cout << "kerusakan, dan status pembayaran.\n";
+        cout << "Tarif: 2 jam pertama Rp50.000/jam;\n";
+        cout << "jam berikutnya Rp35.000/jam. Akhir pekan +25%.\n";
+        cout << "Pengguna internal mendapat diskon 15%;\n";
+        cout << "denda kerusakan ringan Rp100.000, berat Rp500.000.\n\n";
 
         string kode = bacaTeks("Kode Penggunaan : ");
 
@@ -315,10 +385,13 @@ public:
         double durasi;
 
         do {
-            durasi = bacaDouble("Durasi penggunaan (jam): ");
+            durasi = bacaDouble(
+                "Durasi penggunaan (jam): "
+            );
 
             if (durasi <= 0 || durasi > 24) {
-                cout << "Durasi harus lebih dari 0 dan maksimal 24 jam!\n";
+                cout << "Durasi harus lebih dari 0 "
+                     << "dan maksimal 24 jam!\n";
             }
         } while (durasi <= 0 || durasi > 24);
 
@@ -344,12 +417,30 @@ public:
         int kerusakan;
 
         do {
-            kerusakan = bacaInteger("Pilih status kerusakan: ");
+            kerusakan = bacaInteger(
+                "Pilih status kerusakan: "
+            );
 
             if (kerusakan < 0 || kerusakan > 2) {
                 cout << "Pilihan hanya 0, 1, atau 2!\n";
             }
         } while (kerusakan < 0 || kerusakan > 2);
+
+        cout << "\nStatus Pembayaran:\n";
+        cout << "1. Lunas\n";
+        cout << "2. Belum Lunas\n";
+
+        int pembayaran;
+
+        do {
+            pembayaran = bacaInteger(
+                "Pilih status pembayaran: "
+            );
+
+            if (pembayaran < 1 || pembayaran > 2) {
+                cout << "Pilihan hanya 1 atau 2!\n";
+            }
+        } while (pembayaran < 1 || pembayaran > 2);
 
         // Membuat objek sesuai jenis pengguna
         if (jenis == 1) {
@@ -359,7 +450,8 @@ public:
         }
 
         data[jumlahData]->setData(
-            kode, nama, durasi, hari, kerusakan
+            kode, nama, durasi, hari,
+            kerusakan, pembayaran
         );
 
         data[jumlahData]->hitungBiaya();
@@ -367,11 +459,14 @@ public:
         jumlahData++;
 
         cout << "\nData berhasil ditambahkan!\n";
+        cout << "Berikut data dan hasil perhitungan biaya: ";
+        data[jumlahData - 1]->tampilkanData();
     }
 
-    // 2. Menampilkan semua data
+    // 2. Menampilkan seluruh data penggunaan
     void tampilkanSemua() const {
-        cout << "\n===== DAFTAR PENGGUNA LABORATORIUM =====\n";
+        cout << "\n===== DAFTAR SELURUH PENGGUNA LABORATORIUM =====\n";
+        cout << "Menampilkan identitas, status, dan rincian biaya setiap data.\n";
 
         if (jumlahData == 0) {
             cout << "Belum ada data pengguna.\n";
@@ -381,41 +476,50 @@ public:
         for (int i = 0; i < jumlahData; i++) {
             cout << "\nData ke-" << i + 1 << endl;
             cout << "-----------------------------";
+
             data[i]->tampilkanData();
         }
     }
 
-    // 3. Mencari data
+    // 3. Mencari data berdasarkan kode penggunaan
     void cariData() const {
-        cout << "\n===== PENCARIAN DATA =====\n";
+        cout << "\n===== PENCARIAN DATA PENGGUNAAN =====\n";
+        cout << "Masukkan kode penggunaan yang ingin dicari.\n";
 
         if (jumlahData == 0) {
             cout << "Belum ada data untuk dicari.\n";
             return;
         }
 
-        string kode = bacaTeks("Masukkan kode penggunaan: ");
+        string kode = bacaTeks(
+            "Masukkan kode penggunaan: "
+        );
 
         int index = cariIndex(kode);
 
         if (index == -1) {
             cout << "Data tidak ditemukan!\n";
         } else {
-            cout << "\nData ditemukan:\n";
+            cout << "\nData ditemukan! Berikut detail penggunaan dan perhitungannya:\n";
             data[index]->tampilkanData();
         }
     }
 
-    // 4. Mengedit data
+    // 4. Mengubah data penggunaan
     void editData() {
-        cout << "\n===== EDIT DATA PENGGUNA =====\n";
+        cout << "\n===== EDIT DATA PENGGUNAAN =====\n";
+        cout << "Fitur ini digunakan untuk mengubah nama kelompok, durasi,\n";
+        cout << "jenis hari, status kerusakan, dan status pembayaran.\n";
+        cout << "Biaya akan dihitung ulang setelah perubahan disimpan.\n\n";
 
         if (jumlahData == 0) {
             cout << "Belum ada data untuk diedit.\n";
             return;
         }
 
-        string kode = bacaTeks("Masukkan kode penggunaan: ");
+        string kode = bacaTeks(
+            "Masukkan kode penggunaan: "
+        );
 
         int index = cariIndex(kode);
 
@@ -427,22 +531,27 @@ public:
         cout << "\nData yang akan diedit:\n";
         data[index]->tampilkanData();
 
-        string nama = bacaTeks("\nNama Kelompok Baru: ");
+        string nama = bacaTeks(
+            "\nNama Kelompok Baru: "
+        );
 
         double durasi;
 
         do {
-            durasi = bacaDouble("Durasi Baru (jam): ");
+            durasi = bacaDouble("Masukkan durasi baru (jam): ");
 
             if (durasi <= 0 || durasi > 24) {
-                cout << "Durasi harus lebih dari 0 dan maksimal 24 jam!\n";
+                cout << "Durasi harus lebih dari 0 "
+                     << "dan maksimal 24 jam!\n";
             }
         } while (durasi <= 0 || durasi > 24);
 
         int hari;
 
         do {
-            hari = bacaInteger("Jenis Hari (1=Kerja, 2=Akhir Pekan): ");
+            hari = bacaInteger(
+                "Jenis Hari (1=Kerja, 2=Akhir Pekan): "
+            );
 
             if (hari < 1 || hari > 2) {
                 cout << "Pilihan hanya 1 atau 2!\n";
@@ -452,41 +561,81 @@ public:
         int kerusakan;
 
         do {
-            kerusakan = bacaInteger("Kerusakan (0=Tidak, 1=Ringan, 2=Berat): ");
+            kerusakan = bacaInteger(
+                "Pilih kerusakan baru (0=Tidak, 1=Ringan, 2=Berat): "
+            );
 
             if (kerusakan < 0 || kerusakan > 2) {
                 cout << "Pilihan hanya 0, 1, atau 2!\n";
             }
         } while (kerusakan < 0 || kerusakan > 2);
 
+        cout << "\nStatus Pembayaran:\n";
+        cout << "1. Lunas\n";
+        cout << "2. Belum Lunas\n";
+
+        int pembayaran;
+
+        do {
+            pembayaran = bacaInteger(
+                "Pilih status pembayaran: "
+            );
+
+            if (pembayaran < 1 || pembayaran > 2) {
+                cout << "Pilihan hanya 1 atau 2!\n";
+            }
+        } while (pembayaran < 1 || pembayaran > 2);
+
         data[index]->setData(
-            kode, nama, durasi, hari, kerusakan
+            kode, nama, durasi, hari,
+            kerusakan, pembayaran
         );
 
+        // Menghitung ulang biaya setelah data diubah
         data[index]->hitungBiaya();
 
-        cout << "\nData berhasil diperbarui dan dihitung ulang!\n";
+        cout << "\nData berhasil diperbarui dan biaya dihitung ulang!\n";
+        cout << "Hasil terbaru setelah pengeditan:\n";
+        data[index]->tampilkanData();
     }
 
-    // 5. Menghitung ulang semua biaya
+    // 5. Menghitung ulang seluruh biaya
     void prosesPerhitungan() {
-        cout << "\n===== PROSES PERHITUNGAN =====\n";
+        cout << "\n===== PROSES / HITUNG ULANG BIAYA =====\n";
+        cout << "Sistem akan menghitung ulang biaya setiap pengguna\n";
+        cout << "berdasarkan durasi, jenis hari, jenis pengguna, dan kerusakan.\n";
 
         if (jumlahData == 0) {
-            cout << "Belum ada data untuk dihitung.\n";
+            cout << "Belum ada data untuk dihitung. Tambahkan data terlebih dahulu.\n";
             return;
         }
 
         for (int i = 0; i < jumlahData; i++) {
+            cout << "\n==========================================\n";
+            cout << "PERHITUNGAN DATA KE-" << i + 1 << endl;
+            cout << "Kode penggunaan : "
+                 << data[i]->getKodePenggunaan() << endl;
+            cout << "Nama kelompok   : "
+                 << data[i]->getNamaKelompok() << endl;
+            cout << "Total biaya sebelumnya : Rp"
+                 << fixed << setprecision(0)
+                 << data[i]->getTotalBiaya() << endl;
+
             data[i]->hitungBiaya();
+
+            cout << "Rincian hasil perhitungan ulang:\n";
+            data[i]->tampilkanRincianBiaya();
         }
 
-        cout << "Seluruh biaya berhasil dihitung ulang!\n";
+        cout << "\nSemua " << jumlahData
+             << " data berhasil dihitung ulang.\n";
     }
 
-    // 6. Rekapitulasi
+    // 6. Rekapitulasi penggunaan laboratorium
     void tampilkanRekap() const {
         cout << "\n===== REKAPITULASI LABORATORIUM =====\n";
+        cout << "Ringkasan jumlah penggunaan, jam, denda, tagihan,\n";
+        cout << "status pembayaran, dan kelompok dengan biaya tertinggi.\n\n";
 
         if (jumlahData == 0) {
             cout << "Belum ada data untuk direkap.\n";
@@ -498,11 +647,15 @@ public:
         int akhirPekan = 0;
         int kerusakanRingan = 0;
         int kerusakanBerat = 0;
+        int pembayaranLunas = 0;
+        int pembayaranBelumLunas = 0;
 
         double totalJam = 0;
         double totalDiskon = 0;
         double totalDenda = 0;
         double totalPendapatan = 0;
+        double totalSudahDibayar = 0;
+        double totalBelumDibayar = 0;
 
         double biayaTertinggi = -1;
         string kelompokTertinggi = "";
@@ -512,6 +665,12 @@ public:
             totalDiskon += data[i]->getTotalDiskon();
             totalDenda += data[i]->getTotalDenda();
             totalPendapatan += data[i]->getTotalBiaya();
+
+            if (data[i]->getStatusPembayaran() == 1) {
+                totalSudahDibayar += data[i]->getTotalBiaya();
+            } else {
+                totalBelumDibayar += data[i]->getTotalBiaya();
+            }
 
             if (data[i]->getJenisPengguna() == "Internal") {
                 internal++;
@@ -529,27 +688,69 @@ public:
                 kerusakanBerat++;
             }
 
+            if (data[i]->getStatusPembayaran() == 1) {
+                pembayaranLunas++;
+            } else {
+                pembayaranBelumLunas++;
+            }
+
+            // Menentukan biaya penggunaan tertinggi
             if (data[i]->getTotalBiaya() > biayaTertinggi) {
                 biayaTertinggi = data[i]->getTotalBiaya();
-                kelompokTertinggi = data[i]->getNamaKelompok();
+
+                kelompokTertinggi =
+                    data[i]->getNamaKelompok();
             }
         }
 
-        cout << "Jumlah seluruh data       : " << jumlahData << endl;
-        cout << "Pengguna internal          : " << internal << endl;
-        cout << "Pengguna eksternal         : " << eksternal << endl;
-        cout << "Penggunaan akhir pekan     : " << akhirPekan << endl;
-        cout << "Kerusakan ringan           : " << kerusakanRingan << endl;
-        cout << "Kerusakan berat            : " << kerusakanBerat << endl;
+        cout << "Jumlah seluruh data       : "
+             << jumlahData << endl;
+
+        cout << "Pengguna internal          : "
+             << internal << endl;
+
+        cout << "Pengguna eksternal         : "
+             << eksternal << endl;
+
+        cout << "Penggunaan akhir pekan     : "
+             << akhirPekan << endl;
+
+        cout << "Kerusakan ringan           : "
+             << kerusakanRingan << endl;
+
+        cout << "Kerusakan berat            : "
+             << kerusakanBerat << endl;
+
+        cout << "Pembayaran lunas           : "
+             << pembayaranLunas << endl;
+
+        cout << "Pembayaran belum lunas     : "
+             << pembayaranBelumLunas << endl;
 
         cout << fixed << setprecision(2);
-        cout << "Total jam penggunaan       : " << totalJam << " jam\n";
+
+        cout << "Total jam penggunaan       : "
+             << totalJam << " jam\n";
 
         cout << fixed << setprecision(0);
-        cout << "Total diskon               : Rp" << totalDiskon << endl;
-        cout << "Total denda                : Rp" << totalDenda << endl;
-        cout << "Total pendapatan           : Rp" << totalPendapatan << endl;
-        cout << "Biaya penggunaan tertinggi : Rp" << biayaTertinggi << endl;
+
+        cout << "Total diskon               : Rp"
+             << totalDiskon << endl;
+
+        cout << "Total denda                : Rp"
+             << totalDenda << endl;
+
+        cout << "Total tagihan seluruh data : Rp"
+             << totalPendapatan << endl;
+        cout << "Total pembayaran lunas     : Rp"
+             << totalSudahDibayar << endl;
+        cout << "Total belum dibayar        : Rp"
+             << totalBelumDibayar << endl;
+
+        cout << "\n===== PENGGUNA DENGAN BIAYA TERTINGGI =====\n";
+        cout << "Biaya penggunaan tertinggi : Rp"
+             << biayaTertinggi << endl;
+
         cout << "Kelompok dengan biaya tertinggi: "
              << kelompokTertinggi << endl;
     }
@@ -557,7 +758,10 @@ public:
     // 7. Informasi aplikasi
     void informasiAplikasi() const {
         cout << "\n===== INFORMASI APLIKASI =====\n";
-        cout << "Nama Aplikasi : Sistem Biaya Penggunaan Laboratorium\n";
+
+        cout << "Nama Aplikasi : "
+             << "Sistem Biaya Penggunaan Laboratorium\n";
+
         cout << "Versi         : 2.0 - UAS\n";
         cout << "Bahasa        : C++\n";
         cout << "Kapasitas     : 50 data pengguna\n";
@@ -578,14 +782,20 @@ int main() {
         cout << "\n========================================\n";
         cout << " SISTEM BIAYA PENGGUNAAN LABORATORIUM\n";
         cout << "========================================\n";
-        cout << "1. Tambah Data Penggunaan\n";
-        cout << "2. Tampilkan Semua Data\n";
-        cout << "3. Cari Data Penggunaan\n";
-        cout << "4. Edit Data Penggunaan\n";
-        cout << "5. Proses / Hitung Ulang Biaya\n";
-        cout << "6. Rekapitulasi Laboratorium\n";
+        cout << "PANDUAN: Pilih menu sesuai kebutuhan.\n";
+        cout << "Menu 1 menambah data; menu 3 mencari kode;\n";
+        cout << "menu 4 mengubah data; menu 5 menghitung ulang;\n";
+        cout << "menu 6 menampilkan rekapitulasi.\n\n";
+
+        cout << "1. Tambah Data Penggunaan (input dan hitung biaya)\n";
+        cout << "2. Tampilkan Semua Data (detail dan rincian biaya)\n";
+        cout << "3. Cari Kode Penggunaan (searching)\n";
+        cout << "4. Edit Durasi dan Kerusakan (serta data terkait)\n";
+        cout << "5. Hitung Ulang Biaya (tampilkan proses perhitungan)\n";
+        cout << "6. Rekapitulasi (total jam, denda, tagihan, biaya tertinggi)\n";
         cout << "7. Informasi Aplikasi\n";
         cout << "8. Keluar\n";
+
         cout << "========================================\n";
 
         pilihan = bacaInteger("Pilih menu: ");
@@ -620,7 +830,8 @@ int main() {
                 break;
 
             case 8:
-                cout << "\nTerima kasih telah menggunakan aplikasi!\n";
+                cout << "\nTerima kasih telah "
+                     << "menggunakan aplikasi!\n";
                 break;
 
             default:
