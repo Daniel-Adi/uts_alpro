@@ -1,10 +1,9 @@
-
 <!DOCTYPE html>
 <html lang="id">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>UAS Alpro | Sistem Biaya Penggunaan Laboratorium</title>
+    <title>UAS Alpro | Sistem Manajemen Penggunaan Laboratorium v2.0</title>
     <link rel="stylesheet" href="css/uas.css">
 </head>
 <body>
@@ -12,14 +11,20 @@
     <header class="site-header">
         <div class="container">
             <h1>UAS Algoritma dan Pengantar Pemrograman</h1>
-            <p>Pengembangan Sistem Biaya Penggunaan Laboratorium</p>
+            <p>Sistem Manajemen Penggunaan Laboratorium Versi 2.0 (Studi Kasus 08)</p>
             <nav>
                 <a href="index.html">Halaman UTS</a>
-                <a href="#identitas">Identitas</a>
+                <a href="#perbandingan">Perbandingan</a>
                 <a href="#evaluasi">Evaluasi UTS</a>
-                <a href="#perancangan">Perancangan</a>
-                <a href="#implementasi">Implementasi</a>
+                <a href="#kebutuhan">Kebutuhan</a>
+                <a href="#classdiagram">Class Diagram</a>
+                <a href="#array">Array</a>
+                <a href="#oop">OOP</a>
+                <a href="#fitur">Fitur</a>
                 <a href="#pengujian">Pengujian</a>
+                <a href="#kontribusi">Kontribusi</a>
+                <a href="#ai">Penggunaan AI</a>
+                <a href="#release">Release</a>
             </nav>
         </div>
     </header>
@@ -27,153 +32,228 @@
     <main class="container">
 
         <section class="hero">
-            <h2>Pengembangan Sistem Biaya Penggunaan Laboratorium</h2>
+            <h2>From Procedural Program to Object-Oriented Application</h2>
             <p>
-                Pengembangan lanjutan dari Studi Kasus 08 UTS dengan menerapkan
-                konsep pemrograman berorientasi objek menggunakan bahasa C++.
+                Pengembangan Studi Kasus 08 UTS menjadi aplikasi berbasis menu dengan
+                array of objects, class, inheritance, pencarian, perubahan data, dan rekapitulasi.
             </p>
+            <p><strong>Anggota:</strong> Daniel Adi Nugroho (322610014) dan Mellow Laudya Farizty (322610017)</p>
         </section>
-
-        <section id="identitas" class="section">
-            <h2>1. Identitas Proyek</h2>
+        <section id="perbandingan" class="section">
+            <h2>1. Perbandingan UTS dan UAS</h2>
             <div class="content">
-                <p><strong>Mata Kuliah:</strong> SSI1144 Algoritma dan Pengantar Pemrograman</p>
-                <p><strong>Studi Kasus:</strong> Sistem Biaya Penggunaan Laboratorium</p>
-                <p><strong>Versi:</strong> UAS - v2.0</p>
-                <p><strong>Bahasa Pemrograman:</strong> C++</p>
-                <p><strong>Metode Pengembangan:</strong> Pemrograman Berorientasi Objek (OOP)</p>
+<p>Aturan biaya sama dengan UTS, sehingga hasil kedua versi dapat dibandingkan langsung.</p><div class="tabel"><table><thead><tr><th>Aspek</th><th>UTS</th><th>UAS</th></tr></thead><tbody><tr><td>Struktur</td><td>Prosedural (main dan perulangan)</td><td>Class, object, inheritance</td></tr><tr><td>Penyimpanan data</td><td>Variabel tunggal</td><td>Array of objects (kapasitas 50)</td></tr><tr><td>Aplikasi</td><td>Satu alur lalu rekap</td><td>Menu berulang 9 pilihan</td></tr><tr><td>Pencarian dan ubah data</td><td>Tidak ada</td><td>Cari kode dan ubah data</td></tr><tr><td>Rekapitulasi</td><td>Penghitung variabel</td><td>Dihitung dari array, plus rata-rata, tertinggi, terendah</td></tr><tr><td>Aturan biaya</td><td>Angka tertulis di banyak tempat</td><td>Konstanta terpusat</td></tr><tr><td>Pengujian</td><td>Skenario batas perhitungan</td><td>16 skenario (kode duplikat, penuh, kosong, dan lainnya)</td></tr><tr><td>Hasil kasus uji UTS (3 jam, internal, akhir pekan, rusak ringan)</td><td>Rp243437.50</td><td>Rp243437.50 (identik)</td></tr></tbody></table></div>
             </div>
         </section>
-
         <section id="evaluasi" class="section">
             <h2>2. Evaluasi Program UTS</h2>
             <div class="content">
-                <p>
-                    Pada tahap UTS, sistem biaya penggunaan laboratorium
-                    dikembangkan menggunakan pendekatan pemrograman prosedural.
-                    Program telah menerapkan variabel, percabangan, perulangan,
-                    fungsi, serta perhitungan biaya berdasarkan ketentuan studi kasus.
-                </p>
-                <p>
-                    Pengembangan pada tahap UAS dilakukan untuk meningkatkan
-                    struktur dan pengelolaan program melalui penerapan konsep
-                    pemrograman berorientasi objek.
-                </p>
+<div class="tabel"><table><thead><tr><th>No.</th><th>Kekurangan UTS</th><th>Dampak</th><th>Perbaikan UAS</th></tr></thead><tbody><tr><td>1</td><td>Data kelompok disimpan di variabel tunggal dan hilang setelah satu putaran.</td><td>Data tidak bisa ditampilkan ulang, dicari, atau dihitung ulang.</td><td>Array of objects pada LaboratoriumManager (kapasitas 50, jumlahData).</td></tr><tr><td>2</td><td>Seluruh logika berada di satu alur prosedural (main).</td><td>Sulit diuji per bagian dan sulit dikembangkan.</td><td>Dipecah menjadi class PenggunaLaboratorium, PenggunaInternal, PenggunaEksternal, dan LaboratoriumManager dengan method terpisah.</td></tr><tr><td>3</td><td>Tidak ada menu; program hanya berjalan linier lalu berhenti.</td><td>Pengguna tidak bisa memilih fitur sesuai kebutuhan.</td><td>Menu berulang dengan switch-case (menu 1 sampai 9) yang berhenti hanya saat memilih Keluar.</td></tr><tr><td>4</td><td>Tidak ada pencarian dan perubahan data.</td><td>Salah input tidak bisa dikoreksi tanpa mengulang dari awal.</td><td>Pencarian linear berdasarkan kode penggunaan, ubah data, dan hitung ulang biaya otomatis.</td></tr><tr><td>5</td><td>Tarif, diskon, dan denda tertulis langsung di banyak tempat dalam kode.</td><td>Perubahan aturan harus mengedit banyak baris dan rawan terlewat.</td><td>Konstanta aturan biaya dikumpulkan di bagian atas program (TARIF_JAM_AWAL, PERSEN_DISKON, dan lainnya).</td></tr><tr><td>6</td><td>Rekapitulasi hanya berupa penghitung variabel tanpa daftar data.</td><td>Tidak ada rata-rata, nilai tertinggi, atau terendah.</td><td>Rekapitulasi dihitung dari array: total jam, diskon, denda, tagihan, status bayar, biaya tertinggi, terendah, dan rata-rata.</td></tr><tr><td>7</td><td>Pengujian UTS hanya berupa skenario batas perhitungan.</td><td>Fitur kode duplikat, kapasitas, dan data kosong belum teruji.</td><td>16 skenario uji meliputi seluruh kategori yang diminta soal UAS.</td></tr></tbody></table></div>
             </div>
         </section>
-
-        <section id="perancangan" class="section">
-            <h2>3. Perancangan Sistem</h2>
+        <section id="kebutuhan" class="section">
+            <h2>3. Analisis Kebutuhan dan Struktur Menu</h2>
             <div class="content">
-                <p>
-                    Sistem dikembangkan menggunakan tiga class utama, yaitu
-                    PenggunaLaboratorium sebagai parent class,
-                    PenggunaInternal sebagai child class, dan
-                    PenggunaEksternal sebagai child class.
-                </p>
-
-                
-<div class="diagram-container">
-    <h3>Class Diagram</h3>
-    <pre class="mermaid">
+<h3>Fitur lama dan baru</h3><div class="tabel"><table><thead><tr><th>Fitur UTS</th><th>Fitur UAS</th><th>Status</th></tr></thead><tbody><tr><td>Input satu kelompok per putaran</td><td>Tambah data (menu 1) dengan kode unik, jenis pengguna, status pembayaran</td><td>Baru: kode, status bayar, object</td></tr><tr><td>Rincian biaya sesaat</td><td>Tampilkan seluruh data (menu 2) dengan rincian tiap object</td><td>Baru</td></tr><tr><td>Tidak ada</td><td>Cari berdasarkan kode (menu 3)</td><td>Baru</td></tr><tr><td>Tidak ada</td><td>Ubah nama, durasi, hari, kerusakan, status bayar (menu 4)</td><td>Baru</td></tr><tr><td>Perhitungan satu kali</td><td>Hitung ulang seluruh biaya (menu 5)</td><td>Baru</td></tr><tr><td>Rekap berdasarkan penghitung</td><td>Rekap dari array: total, rata-rata, tertinggi, terendah (menu 6)</td><td>Dikembangkan</td></tr><tr><td>Tidak ada</td><td>Informasi aplikasi (menu 7) dan muat 10 data contoh (menu 9)</td><td>Baru</td></tr></tbody></table></div><h3>Menu aplikasi</h3><div class="tabel"><table><thead><tr><th>Menu</th><th>Nama</th><th>Method</th><th>Keterangan</th></tr></thead><tbody><tr><td>1</td><td>Tambah Data Penggunaan</td><td><code>tambahData()</code></td><td>Cek kapasitas, cek kode duplikat, validasi input, buat object Internal atau Eksternal, hitung biaya.</td></tr><tr><td>2</td><td>Tampilkan Semua Data</td><td><code>tampilkanSemua()</code></td><td>Menelusuri array dan menampilkan data beserta rincian biaya; menangani array kosong.</td></tr><tr><td>3</td><td>Cari Data</td><td><code>cariData()</code></td><td>Pencarian linear berdasarkan kode; menangani data tidak ditemukan.</td></tr><tr><td>4</td><td>Ubah Data</td><td><code>editData()</code></td><td>Mengubah nama, durasi, hari, kerusakan, pembayaran, lalu menghitung ulang biaya.</td></tr><tr><td>5</td><td>Proses / Hitung Ulang</td><td><code>prosesPerhitungan()</code></td><td>Menghitung ulang biaya seluruh object dan menampilkan rincian.</td></tr><tr><td>6</td><td>Tampilkan Rekapitulasi</td><td><code>tampilkanRekap()</code></td><td>Total jam, diskon, denda, tagihan, status bayar, rata-rata, tertinggi, terendah.</td></tr><tr><td>7</td><td>Informasi Aplikasi</td><td><code>informasiAplikasi()</code></td><td>Nama, versi, bahasa, kapasitas, pengembang.</td></tr><tr><td>8</td><td>Keluar</td><td><code>-</code></td><td>Mengakhiri perulangan menu.</td></tr><tr><td>9</td><td>Muat 10 Data Contoh</td><td><code>muatDataContoh()</code></td><td>Mengisi 10 object contoh untuk demonstrasi; kode yang sudah ada dilewati.</td></tr></tbody></table></div><div class="diagram-container"><h3>Flowchart Menu</h3><pre class="mermaid">
+flowchart TD
+  A([Mulai]) --> B["Buat LaboratoriumManager<br/>jumlahData = 0"]
+  B --> C[/"Tampilkan menu 1 sampai 9"/]
+  C --> D[/"Baca pilihan menu"/]
+  D --> E{"Pilihan"}
+  E -- "1 sampai 7, atau 9" --> F["Jalankan method manager<br/>sesuai menu"]
+  E -- "bukan menu" --> G[/"Pilihan menu tidak valid"/]
+  E -- "8" --> H["Tampilkan pesan terima kasih"]
+  F --> I{"Pilihan = 8?"}
+  G --> I
+  I -- Tidak --> C
+  H --> J([Selesai])
+</pre></div>
+            </div>
+        </section>
+        <section id="classdiagram" class="section">
+            <h2>4. Class Diagram</h2>
+            <div class="content">
+<p>Diagram memuat class, atribut, method, access modifier (- private, # protected, + public), inheritance, dan hubungan dengan class pengelola.</p><div class="diagram-container"><pre class="mermaid">
 classDiagram
     class PenggunaLaboratorium {
+        <<abstract>>
         -string kodePenggunaan
         -string namaKelompok
         -double durasi
         -int jenisHari
         -int statusKerusakan
+        -int statusPembayaran
         -double totalBiaya
         -double totalDiskon
         -double totalDenda
-        +setData()
-        +getKodePenggunaan()
-        +getNamaKelompok()
-        +getDurasi()
-        +hitungBiaya()*
-        +getJenisPengguna()*
-        +tampilkanData()
+        #hitungSubtotal() double
+        #hitungDenda() double
+        #simpanHasil(diskon, denda) void
+        +PenggunaLaboratorium(kode, nama, lama, ...)
+        +setData(kode, nama, lama, ...) void
+        +getKodePenggunaan() string
+        +getTotalBiaya() double
+        +getBiayaDasar() double
+        +getSubtotal() double
+        +hitungBiaya()* void
+        +getJenisPengguna()* string
+        +getKeteranganKhusus()* string
+        +tampilkanData() void
+        +tampilkanRincianBiaya() void
     }
-
     class PenggunaInternal {
-        +hitungBiaya()
-        +getJenisPengguna()
+        -double persenDiskon
+        +getPersenDiskon() double
+        +hitungBiaya() void
+        +getJenisPengguna() string
+        +getKeteranganKhusus() string
     }
-
     class PenggunaEksternal {
-        +hitungBiaya()
-        +getJenisPengguna()
+        +hitungDiskonTidakDiperoleh() double
+        +hitungBiaya() void
+        +getJenisPengguna() string
+        +getKeteranganKhusus() string
     }
-
     class LaboratoriumManager {
-        -int KAPASITAS
+        -int KAPASITAS = 50
         -PenggunaLaboratorium* data[50]
         -int jumlahData
-        -cariIndex()
-        +tambahData()
-        +tampilkanSemua()
-        +cariData()
-        +editData()
-        +prosesPerhitungan()
-        +tampilkanRekap()
-        +informasiAplikasi()
+        -cariIndex(kode) int
+        +tambahData() void
+        +tampilkanSemua() void
+        +cariData() void
+        +editData() void
+        +prosesPerhitungan() void
+        +tampilkanRekap() void
+        +muatDataContoh() void
+        +informasiAplikasi() void
     }
-
     PenggunaLaboratorium <|-- PenggunaInternal
     PenggunaLaboratorium <|-- PenggunaEksternal
-    LaboratoriumManager o-- PenggunaLaboratorium
-    </pre>
-</div>
-
+    LaboratoriumManager "1" o-- "0..50" PenggunaLaboratorium : menyimpan
+</pre></div><div class="tabel"><table><thead><tr><th>Class</th><th>Penjelasan</th></tr></thead><tbody><tr><td><b>PenggunaLaboratorium (parent, abstrak)</b></td><td>Atribut private: kodePenggunaan, namaKelompok, durasi, jenisHari, statusKerusakan, statusPembayaran, totalBiaya, totalDiskon, totalDenda. Method protected: hitungSubtotal(), hitungDenda(), simpanHasil(). Method public: dua constructor, setData(), getter, getBiayaDasar(), getSubtotal(), tampilkanData(), tampilkanRincianBiaya(). Method abstrak: hitungBiaya(), getJenisPengguna(), getKeteranganKhusus().</td></tr><tr><td><b>PenggunaInternal (child)</b></td><td>Atribut khusus persenDiskon (15%) dan method khusus getPersenDiskon(). Mengimplementasikan hitungBiaya() dengan diskon dari subtotal, ditambah denda tanpa diskon.</td></tr><tr><td><b>PenggunaEksternal (child)</b></td><td>Method khusus hitungDiskonTidakDiperoleh() yang menunjukkan diskon yang tidak didapat. Mengimplementasikan hitungBiaya() tanpa diskon.</td></tr><tr><td><b>LaboratoriumManager (pengelola)</b></td><td>Atribut private: KAPASITAS = 50, data[50] (array pointer ke object), jumlahData. Method: tambahData(), tampilkanSemua(), cariData(), editData(), prosesPerhitungan(), tampilkanRekap(), muatDataContoh(), informasiAplikasi(), serta cariIndex() yang private.</td></tr></tbody></table></div>
             </div>
         </section>
-
-        <section id="implementasi" class="section">
-            <h2>4. Implementasi Program</h2>
+        <section id="array" class="section">
+            <h2>5. Implementasi Array of Objects</h2>
             <div class="content">
-                <p>
-                    Program UAS diimplementasikan menggunakan C++ dengan
-                    penerapan class, object, inheritance, encapsulation,
-                    polymorphism, array, perulangan, dan percabangan.
-                </p>
-
-                <h3>Source Code</h3>
-                <p>
-                    <a href="studi_kasus_uas.cpp" target="_blank">
-                        Lihat studi_kasus_uas.cpp
-                    </a>
-                </p>
-
-                <h3>Perintah Kompilasi</h3>
-                <pre><code>g++ studi_kasus_uas.cpp -o studi_kasus_uas</code></pre>
-
-                <h3>Perintah Menjalankan Program</h3>
-                <pre><code>.\studi_kasus_uas.exe</code></pre>
+<pre><code>PenggunaLaboratorium* data[KAPASITAS];   // KAPASITAS = 50
+int jumlahData;                          // jumlah data terpakai</code></pre>
+<ul>
+<li><b>Tambah:</b> menolak jika jumlahData &ge; 50 ("Kapasitas data sudah penuh!") dan menolak kode duplikat.</li>
+<li><b>Telusur:</b> perulangan indeks 0 sampai jumlahData &minus; 1; array kosong menampilkan pesan.</li>
+<li><b>Cari:</b> pencarian linear pada <code>cariIndex(kode)</code>, mengembalikan &minus;1 jika tidak ada.</li>
+<li><b>Ubah:</b> data ditemukan lewat kode, diperbarui dengan <code>setData()</code>, lalu <code>hitungBiaya()</code>.</li>
+<li><b>Kosong dan penuh:</b> setiap menu memeriksa kondisi tersebut sebelum bekerja.</li>
+</ul>
             </div>
         </section>
+        <section id="oop" class="section">
+            <h2>6. Implementasi OOP</h2>
+            <div class="content">
+<ul>
+<li><b>Parent:</b> <code>PenggunaLaboratorium</code> (abstrak) menyimpan atribut bersama dan perhitungan biaya dasar, akhir pekan, dan denda.</li>
+<li><b>Child:</b> <code>PenggunaInternal</code> (atribut <code>persenDiskon</code>, diskon 15%) dan <code>PenggunaEksternal</code> (method <code>hitungDiskonTidakDiperoleh()</code>, tanpa diskon).</li>
+<li><b>Constructor:</b> constructor default dan constructor berparameter pada parent dan child.</li>
+<li><b>Encapsulation:</b> atribut private, akses melalui getter dan <code>setData()</code>; method perhitungan internal protected.</li>
+<li><b>Polimorfisme:</b> <code>data[i]-&gt;hitungBiaya()</code> menjalankan versi child yang sesuai.</li>
+</ul>
+            </div>
+        </section>
+        <section id="fitur" class="section">
+            <h2>7. Fitur Aplikasi</h2>
+            <div class="content">
+<p>Cuplikan hasil eksekusi program (menu 1, 3, dan 6). Tangkapan layar terminal tiap menu dapat ditambahkan pada folder <code>img/</code>.</p><h3>Menu 1: Tambah data</h3><pre><code>Data berhasil ditambahkan!
+Berikut data dan hasil perhitungan biaya: 
+Kode Penggunaan : L001
+Nama Kelompok   : Alpha
+Jenis Pengguna  : Internal
+Durasi          : 3.00 jam
+Jenis Hari      : Akhir Pekan
+Kerusakan       : Ringan
+Pembayaran      : Belum Lunas
+Keterangan      : Diskon internal 15% dari subtotal
 
+RINCIAN PERHITUNGAN BIAYA
+Biaya dasar tarif bertingkat : Rp135000.00
+Tambahan akhir pekan (25%)  : Rp33750.00
+Subtotal sebelum diskon    : Rp168750.00
+Diskon pengguna internal   : Rp25312.50
+Denda kerusakan             : Rp100000.00
+------------------------------------------
+TOTAL BIAYA                 : Rp243437.50</code></pre><h3>Menu 3: Cari data</h3><pre><code>Data ditemukan! Berikut detail penggunaan dan perhitungannya:
+
+Kode Penggunaan : LAB004
+Nama Kelompok   : Kelompok Delta
+Jenis Pengguna  : Eksternal
+Durasi          : 4.00 jam
+Jenis Hari      : Akhir Pekan
+Kerusakan       : Tidak Ada
+Pembayaran      : Belum Lunas
+Keterangan      : Tarif penuh tanpa diskon internal
+
+RINCIAN PERHITUNGAN BIAYA
+Biaya dasar tarif bertingkat : Rp170000.00
+Tambahan akhir pekan (25%)  : Rp42500.00
+Subtotal sebelum diskon    : Rp212500.00
+Diskon pengguna internal   : Rp0.00
+Denda kerusakan             : Rp0.00
+------------------------------------------
+TOTAL BIAYA                 : Rp212500.00</code></pre><h3>Menu 6: Rekapitulasi (10 data contoh)</h3><pre><code>Jumlah seluruh data       : 10
+Pengguna internal          : 5
+Pengguna eksternal         : 5
+Penggunaan akhir pekan     : 4
+Kerusakan ringan           : 3
+Kerusakan berat            : 2
+Pembayaran lunas           : 6
+Pembayaran belum lunas     : 4
+Total jam penggunaan       : 56.50 jam
+Total diskon               : Rp121781.25
+Total denda                : Rp1300000.00
+Total tagihan seluruh data : Rp3775093.75
+Total pembayaran lunas     : Rp1163687.50
+Total belum dibayar        : Rp2611406.25
+Rata-rata biaya per data   : Rp377509.38
+
+===== PENGGUNA DENGAN BIAYA TERTINGGI =====
+Biaya penggunaan tertinggi : Rp1587500.00
+Kelompok dengan biaya tertinggi: Kelompok Zeta
+
+Biaya penggunaan terendah  : Rp21250.00
+Kelompok dengan biaya terendah : Kelompok Epsilon</code></pre><h3>Kompilasi dan menjalankan</h3><pre><code>g++ studi_kasus_uas.cpp -o studi_kasus_uas
+./studi_kasus_uas        # Windows: .\studi_kasus_uas.exe</code></pre>
+            </div>
+        </section>
         <section id="pengujian" class="section">
-            <h2>5. Pengujian Sistem</h2>
+            <h2>8. Pengujian</h2>
             <div class="content">
-                <p>
-                    Pengujian dilakukan untuk memastikan setiap fitur sistem
-                    berjalan sesuai kebutuhan, termasuk penambahan data,
-                    pencarian, pengubahan data, perhitungan biaya, dan rekapitulasi.
-                </p>
-
-                <p>
-                    Tabel pengujian dan hasil eksekusi akan ditambahkan setelah
-                    seluruh skenario pengujian program selesai dilakukan.
-                </p>
+<p>16 skenario, mencakup seluruh kategori yang diminta soal.</p><div class="tabel"><table><thead><tr><th>No.</th><th>Fitur</th><th>Masukan</th><th>Hasil diharapkan</th><th>Status</th></tr></thead><tbody><tr><td>1</td><td>Tambah data normal</td><td>L001, Alpha, internal, 3 jam, akhir pekan, rusak ringan, belum lunas</td><td>Data tersimpan; TOTAL BIAYA Rp243437.50</td><td>Berhasil</td></tr><tr><td>2</td><td>Kode duplikat</td><td>Tambah L001 dua kali</td><td>Pesan &quot;Kode sudah digunakan!&quot;; data tidak bertambah</td><td>Berhasil</td></tr><tr><td>3</td><td>Array penuh</td><td>Tambah 50 data lalu data ke-51 (kapasitas 50)</td><td>Pesan &quot;Kapasitas data sudah penuh!&quot;; jumlah data tetap 50</td><td>Berhasil</td></tr><tr><td>4</td><td>Array kosong</td><td>Menu 2, 3, 4, 5, 6 saat belum ada data</td><td>Setiap menu menampilkan pesan belum ada data tanpa error</td><td>Berhasil</td></tr><tr><td>5</td><td>Tampilkan data berisi</td><td>Muat 10 data contoh lalu menu 2</td><td>10 data tampil (Data ke-1 sampai Data ke-10)</td><td>Berhasil</td></tr><tr><td>6</td><td>Cari data tersedia</td><td>Kode LAB004</td><td>Data ditemukan; Kelompok Delta, Eksternal</td><td>Berhasil</td></tr><tr><td>7</td><td>Cari data tidak tersedia</td><td>Kode XYZ99</td><td>Pesan &quot;Data tidak ditemukan!&quot;</td><td>Berhasil</td></tr><tr><td>8</td><td>Ubah data tersedia</td><td>LAB002 diubah: 4 jam, akhir pekan, rusak ringan, lunas</td><td>Biaya dihitung ulang; TOTAL BIAYA Rp312500.00</td><td>Berhasil</td></tr><tr><td>9</td><td>Ubah data tidak tersedia</td><td>Kode TIDAKADA</td><td>Pesan &quot;Data tidak ditemukan!&quot;</td><td>Berhasil</td></tr><tr><td>10</td><td>Input negatif / di luar batas</td><td>Durasi -3, 0, lalu 25, akhirnya 2</td><td>Durasi -3, 0, dan 25 ditolak; data diterima setelah durasi 2</td><td>Berhasil</td></tr><tr><td>11</td><td>Pilihan menu tidak valid</td><td>99, abc, -1, 0 lalu 8</td><td>Menu tidak valid ditolak; &quot;Input harus berupa bilangan bulat!&quot;; program tetap berjalan</td><td>Berhasil</td></tr><tr><td>12</td><td>Perhitungan child class Internal</td><td>3 jam, akhir pekan, rusak ringan (diskon 15%)</td><td>Dasar Rp135000.00, weekend Rp33750.00, diskon Rp25312.50, denda Rp100000.00, total Rp243437.50</td><td>Berhasil</td></tr><tr><td>13</td><td>Perhitungan child class Eksternal</td><td>4 jam, akhir pekan, tanpa kerusakan (tanpa diskon)</td><td>Dasar Rp170000.00, weekend Rp42500.00, diskon Rp0.00, total Rp212500.00</td><td>Berhasil</td></tr><tr><td>14</td><td>Rekapitulasi beberapa object</td><td>Muat 10 data contoh lalu menu 6</td><td>10 data; jam 56.50; diskon Rp121781.25; denda Rp1300000.00; tagihan Rp3775093.75; tertinggi Zeta</td><td>Berhasil</td></tr><tr><td>15</td><td>Keluar dari aplikasi</td><td>Menu 8</td><td>Pesan terima kasih; program berhenti</td><td>Berhasil</td></tr><tr><td>16</td><td>Hitung ulang biaya</td><td>Muat data contoh lalu menu 5</td><td>Semua 10 data dihitung ulang</td><td>Berhasil</td></tr></tbody></table></div><h3>Kesalahan dan perbaikan</h3><div class="tabel"><table><thead><tr><th>Kesalahan</th><th>Perbaikan</th></tr></thead><tbody><tr><td>Rincian biaya dibulatkan tanpa desimal: total 243437.50 tampil Rp243438 dan diskon 25312.50 tampil Rp25312, berbeda dengan hasil UTS.</td><td>Format keluaran diubah menjadi dua desimal (setprecision(2)) pada rincian dan rekapitulasi.</td></tr><tr><td>Child class hanya menimpa method, belum memiliki atribut atau method khusus.</td><td>Menambahkan atribut persenDiskon dan getPersenDiskon() pada Internal, hitungDiskonTidakDiperoleh() pada Eksternal, dan getKeteranganKhusus() pada keduanya.</td></tr><tr><td>Rumus biaya dasar ditulis dua kali (hitungSubtotal dan getBiayaDasar) dan angka tarif tersebar.</td><td>Satu sumber rumus (getBiayaDasar dan getSubtotal) serta konstanta aturan di bagian atas program.</td></tr><tr><td>Belum ada cara cepat mendemonstrasikan minimal 10 object.</td><td>Menambahkan menu 9 yang memuat 10 data contoh.</td></tr><tr><td>Input yang terputus (EOF) membuat perulangan baca input tidak berhenti; nama berisi spasi saja diterima.</td><td>Fungsi bacaan input menghentikan program saat input berakhir dan membuang spasi di awal dan akhir teks.</td></tr><tr><td>Rekapitulasi belum memuat rata-rata dan biaya terendah.</td><td>Menambahkan rata-rata biaya per data serta kelompok dengan biaya terendah.</td></tr></tbody></table></div>
             </div>
         </section>
-
+        <section id="kontribusi" class="section">
+            <h2>9. Kontribusi</h2>
+            <div class="content">
+<p>Branch <code>main</code> dan <code>uas-development</code>; fitur digabungkan melalui pull request #1 dan #2. Rincian kontribusi per anggota ada pada laporan akhir.</p><p>Refleksi anggota: <em>(isi refleksi masing-masing anggota di sini)</em></p>
+            </div>
+        </section>
+        <section id="ai" class="section">
+            <h2>10. Penggunaan AI</h2>
+            <div class="content">
+<p>Alat: GitHub Copilot (draf awal program UAS) dan Claude AI (pemeriksaan terhadap ketentuan, perbaikan, skenario uji, dokumentasi). Seluruh kode dikompilasi dan diuji (16 dari 16 skenario berhasil) sebelum dipakai. Prompt, jawaban yang diadopsi, perubahan mahasiswa, dan refleksi lengkap ada pada laporan akhir.</p>
+            </div>
+        </section>
+        <section id="release" class="section">
+            <h2>11. Release dan Laporan</h2>
+            <div class="content">
+<ul><li><a href="https://github.com/Daniel-Adi/uts_alpro/releases/tag/v1.0-UTS" target="_blank">Release v1.0-UTS</a></li><li><a href="https://github.com/Daniel-Adi/uts_alpro/releases/tag/v2.0-UAS" target="_blank">Release v2.0-UAS</a></li><li><a href="studi_kasus_uas.cpp" target="_blank">Source code UAS (studi_kasus_uas.cpp)</a></li><li><a href="studi_kasus.cpp" target="_blank">Source code UTS (studi_kasus.cpp)</a></li><li><a href="laporan/Laporan_UAS_Alpro.pdf" target="_blank">Laporan akhir (PDF)</a></li></ul>
+            </div>
+        </section>
     </main>
 
     <footer class="site-footer">
         <div class="container">
             <p>SSI1144 Algoritma dan Pengantar Pemrograman</p>
-            <p>Program Studi Sistem Informasi</p>
+            <p>Program Studi Sistem Informasi &middot; Universitas Ma Chung</p>
         </div>
     </footer>
 

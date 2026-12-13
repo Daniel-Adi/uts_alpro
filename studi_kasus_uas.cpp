@@ -4,8 +4,21 @@
 #include <iomanip>
 #include <sstream>
 #include <cmath>
+#include <cstdlib>
 
 using namespace std;
+
+// =====================================================
+// KONSTANTA ATURAN BIAYA (diubah di sini jika aturan berubah)
+// =====================================================
+const double TARIF_JAM_AWAL   = 50000;  // 2 jam pertama, per jam
+const double TARIF_JAM_LANJUT = 35000;  // jam berikutnya, per jam
+const double BATAS_JAM_AWAL   = 2;
+const double PERSEN_WEEKEND   = 0.25;   // tambahan akhir pekan
+const double PERSEN_DISKON    = 0.15;   // diskon pengguna internal
+const double DENDA_RINGAN     = 100000;
+const double DENDA_BERAT      = 500000;
+const double BATAS_DURASI_MAKS = 24;    // jam
 
 // =====================================================
 // CLASS INDUK: PENGGUNA LABORATORIUM
@@ -24,30 +37,17 @@ private:
     double totalDenda;
 
 protected:
-    // Menghitung biaya dasar dan tambahan akhir pekan
+    // Subtotal = biaya dasar + tambahan akhir pekan (memakai getter agar tidak ada rumus ganda)
     double hitungSubtotal() const {
-        double biayaDasar;
-
-        if (durasi <= 2) {
-            biayaDasar = durasi * 50000;
-        } else {
-            biayaDasar = (2 * 50000) +
-                         ((durasi - 2) * 35000);
-        }
-
-        if (jenisHari == 2) {
-            biayaDasar += biayaDasar * 0.25;
-        }
-
-        return biayaDasar;
+        return getSubtotal();
     }
 
     // Menghitung denda kerusakan
     double hitungDenda() const {
         if (statusKerusakan == 1) {
-            return 100000;
+            return DENDA_RINGAN;
         } else if (statusKerusakan == 2) {
-            return 500000;
+            return DENDA_BERAT;
         }
 
         return 0;
@@ -72,6 +72,15 @@ public:
         totalBiaya = 0;
         totalDiskon = 0;
         totalDenda = 0;
+    }
+
+    // Constructor berparameter
+    PenggunaLaboratorium(string kode, string nama, double lama,
+                         int hari, int kerusakan, int pembayaran) {
+        totalBiaya = 0;
+        totalDiskon = 0;
+        totalDenda = 0;
+        setData(kode, nama, lama, hari, kerusakan, pembayaran);
     }
 
     virtual ~PenggunaLaboratorium() {}
@@ -126,14 +135,15 @@ public:
 
     // Mengambil komponen perhitungan untuk ditampilkan
     double getBiayaDasar() const {
-        if (durasi <= 2) {
-            return durasi * 50000;
+        if (durasi <= BATAS_JAM_AWAL) {
+            return durasi * TARIF_JAM_AWAL;
         }
-        return (2 * 50000) + ((durasi - 2) * 35000);
+        return (BATAS_JAM_AWAL * TARIF_JAM_AWAL) +
+               ((durasi - BATAS_JAM_AWAL) * TARIF_JAM_LANJUT);
     }
 
     double getTambahanAkhirPekan() const {
-        return (jenisHari == 2) ? getBiayaDasar() * 0.25 : 0;
+        return (jenisHari == 2) ? getBiayaDasar() * PERSEN_WEEKEND : 0;
     }
 
     double getSubtotal() const {
@@ -144,6 +154,9 @@ public:
     virtual void hitungBiaya() = 0;
 
     virtual string getJenisPengguna() const = 0;
+
+    // Keterangan tarif yang berbeda pada tiap child class
+    virtual string getKeteranganKhusus() const = 0;
 
     // Menampilkan data penggunaan
     virtual void tampilkanData() const {
@@ -177,12 +190,15 @@ public:
              << (statusPembayaran == 1 ?
                  "Lunas" : "Belum Lunas") << endl;
 
+        cout << "Keterangan      : "
+             << getKeteranganKhusus() << endl;
+
         tampilkanRincianBiaya();
     }
 
     // Menampilkan langkah perhitungan biaya secara terperinci
     void tampilkanRincianBiaya() const {
-        cout << fixed << setprecision(0);
+        cout << fixed << setprecision(2);
         cout << "\nRINCIAN PERHITUNGAN BIAYA\n";
         cout << "Biaya dasar tarif bertingkat : Rp"
              << getBiayaDasar() << endl;
@@ -205,14 +221,31 @@ public:
 // =====================================================
 
 class PenggunaInternal : public PenggunaLaboratorium {
+private:
+    double persenDiskon;   // atribut khusus pengguna internal
+
 public:
     // Constructor
-    PenggunaInternal() : PenggunaLaboratorium() {}
+    PenggunaInternal() : PenggunaLaboratorium() {
+        persenDiskon = PERSEN_DISKON;
+    }
 
-    // Perhitungan biaya pengguna internal
+    PenggunaInternal(string kode, string nama, double lama,
+                     int hari, int kerusakan, int pembayaran)
+        : PenggunaLaboratorium(kode, nama, lama, hari,
+                               kerusakan, pembayaran) {
+        persenDiskon = PERSEN_DISKON;
+    }
+
+    // Method khusus: persentase diskon internal
+    double getPersenDiskon() const {
+        return persenDiskon;
+    }
+
+    // Perhitungan biaya pengguna internal (diskon hanya dari subtotal)
     void hitungBiaya() override {
         double subtotal = hitungSubtotal();
-        double diskon = subtotal * 0.15;
+        double diskon = subtotal * persenDiskon;
         double denda = hitungDenda();
 
         simpanHasil(diskon, denda);
@@ -220,6 +253,10 @@ public:
 
     string getJenisPengguna() const override {
         return "Internal";
+    }
+
+    string getKeteranganKhusus() const override {
+        return "Diskon internal 15% dari subtotal";
     }
 };
 
@@ -232,7 +269,17 @@ public:
     // Constructor
     PenggunaEksternal() : PenggunaLaboratorium() {}
 
-    // Perhitungan biaya pengguna eksternal
+    PenggunaEksternal(string kode, string nama, double lama,
+                      int hari, int kerusakan, int pembayaran)
+        : PenggunaLaboratorium(kode, nama, lama, hari,
+                               kerusakan, pembayaran) {}
+
+    // Method khusus: diskon yang tidak diperoleh pengguna eksternal
+    double hitungDiskonTidakDiperoleh() const {
+        return getSubtotal() * PERSEN_DISKON;
+    }
+
+    // Perhitungan biaya pengguna eksternal (tanpa diskon)
     void hitungBiaya() override {
         double diskon = 0;
         double denda = hitungDenda();
@@ -242,6 +289,10 @@ public:
 
     string getJenisPengguna() const override {
         return "Eksternal";
+    }
+
+    string getKeteranganKhusus() const override {
+        return "Tarif penuh tanpa diskon internal";
     }
 };
 
@@ -256,7 +307,10 @@ int bacaInteger(string pesan) {
 
     while (true) {
         cout << pesan;
-        getline(cin, input);
+        if (!getline(cin, input)) {
+            cout << "\nInput berakhir. Program dihentikan.\n";
+            exit(0);
+        }
 
         stringstream ss(input);
 
@@ -275,7 +329,10 @@ double bacaDouble(string pesan) {
 
     while (true) {
         cout << pesan;
-        getline(cin, input);
+        if (!getline(cin, input)) {
+            cout << "\nInput berakhir. Program dihentikan.\n";
+            exit(0);
+        }
 
         stringstream ss(input);
 
@@ -293,7 +350,19 @@ string bacaTeks(string pesan) {
 
     while (true) {
         cout << pesan;
-        getline(cin, teks);
+        if (!getline(cin, teks)) {
+            cout << "\nInput berakhir. Program dihentikan.\n";
+            exit(0);
+        }
+
+        // Buang spasi di awal dan akhir
+        size_t awal = teks.find_first_not_of(" \t");
+        size_t akhir = teks.find_last_not_of(" \t");
+        if (awal != string::npos) {
+            teks = teks.substr(awal, akhir - awal + 1);
+        } else {
+            teks = "";
+        }
 
         if (!teks.empty()) {
             return teks;
@@ -389,11 +458,11 @@ public:
                 "Durasi penggunaan (jam): "
             );
 
-            if (durasi <= 0 || durasi > 24) {
+            if (durasi <= 0 || durasi > BATAS_DURASI_MAKS) {
                 cout << "Durasi harus lebih dari 0 "
                      << "dan maksimal 24 jam!\n";
             }
-        } while (durasi <= 0 || durasi > 24);
+        } while (durasi <= 0 || durasi > BATAS_DURASI_MAKS);
 
         cout << "\nJenis Hari:\n";
         cout << "1. Hari Kerja\n";
@@ -540,11 +609,11 @@ public:
         do {
             durasi = bacaDouble("Masukkan durasi baru (jam): ");
 
-            if (durasi <= 0 || durasi > 24) {
+            if (durasi <= 0 || durasi > BATAS_DURASI_MAKS) {
                 cout << "Durasi harus lebih dari 0 "
                      << "dan maksimal 24 jam!\n";
             }
-        } while (durasi <= 0 || durasi > 24);
+        } while (durasi <= 0 || durasi > BATAS_DURASI_MAKS);
 
         int hari;
 
@@ -659,6 +728,8 @@ public:
 
         double biayaTertinggi = -1;
         string kelompokTertinggi = "";
+        double biayaTerendah = -1;
+        string kelompokTerendah = "";
 
         for (int i = 0; i < jumlahData; i++) {
             totalJam += data[i]->getDurasi();
@@ -692,6 +763,13 @@ public:
                 pembayaranLunas++;
             } else {
                 pembayaranBelumLunas++;
+            }
+
+            // Menentukan biaya penggunaan terendah
+            if (biayaTerendah < 0 ||
+                data[i]->getTotalBiaya() < biayaTerendah) {
+                biayaTerendah = data[i]->getTotalBiaya();
+                kelompokTerendah = data[i]->getNamaKelompok();
             }
 
             // Menentukan biaya penggunaan tertinggi
@@ -732,7 +810,7 @@ public:
         cout << "Total jam penggunaan       : "
              << totalJam << " jam\n";
 
-        cout << fixed << setprecision(0);
+        cout << fixed << setprecision(2);
 
         cout << "Total diskon               : Rp"
              << totalDiskon << endl;
@@ -747,12 +825,77 @@ public:
         cout << "Total belum dibayar        : Rp"
              << totalBelumDibayar << endl;
 
+        cout << "Rata-rata biaya per data   : Rp"
+             << totalPendapatan / jumlahData << endl;
+
         cout << "\n===== PENGGUNA DENGAN BIAYA TERTINGGI =====\n";
         cout << "Biaya penggunaan tertinggi : Rp"
              << biayaTertinggi << endl;
 
         cout << "Kelompok dengan biaya tertinggi: "
              << kelompokTertinggi << endl;
+
+        cout << "\nBiaya penggunaan terendah  : Rp"
+             << biayaTerendah << endl;
+
+        cout << "Kelompok dengan biaya terendah : "
+             << kelompokTerendah << endl;
+    }
+
+    // 8. Memuat 10 data contoh untuk demonstrasi
+    void muatDataContoh() {
+        cout << "\n===== MUAT DATA CONTOH =====\n";
+
+        struct Contoh {
+            const char* kode; const char* nama; int jenis;
+            double durasi; int hari; int rusak; int bayar;
+        };
+
+        const Contoh contoh[10] = {
+            {"LAB001", "Kelompok Alpha",   1, 3.0,  2, 1, 1},
+            {"LAB002", "Kelompok Beta",    2, 1.5,  1, 2, 2},
+            {"LAB003", "Kelompok Gamma",   1, 2.0,  1, 0, 1},
+            {"LAB004", "Kelompok Delta",   2, 4.0,  2, 0, 2},
+            {"LAB005", "Kelompok Epsilon", 1, 0.5,  1, 0, 1},
+            {"LAB006", "Kelompok Zeta",    2, 24.0, 2, 2, 2},
+            {"LAB007", "Kelompok Eta",     1, 6.0,  1, 1, 1},
+            {"LAB008", "Kelompok Theta",   2, 2.0,  1, 0, 1},
+            {"LAB009", "Kelompok Iota",    1, 5.5,  2, 0, 2},
+            {"LAB010", "Kelompok Kappa",   2, 8.0,  1, 1, 1}
+        };
+
+        int ditambah = 0;
+
+        for (int i = 0; i < 10; i++) {
+            if (jumlahData >= KAPASITAS) {
+                cout << "Kapasitas penuh, sisa data contoh dilewati.\n";
+                break;
+            }
+
+            if (cariIndex(contoh[i].kode) != -1) {
+                continue;   // kode sudah ada, lewati
+            }
+
+            PenggunaLaboratorium* p;
+
+            if (contoh[i].jenis == 1) {
+                p = new PenggunaInternal(contoh[i].kode, contoh[i].nama,
+                    contoh[i].durasi, contoh[i].hari,
+                    contoh[i].rusak, contoh[i].bayar);
+            } else {
+                p = new PenggunaEksternal(contoh[i].kode, contoh[i].nama,
+                    contoh[i].durasi, contoh[i].hari,
+                    contoh[i].rusak, contoh[i].bayar);
+            }
+
+            p->hitungBiaya();
+            data[jumlahData] = p;
+            jumlahData++;
+            ditambah++;
+        }
+
+        cout << ditambah << " data contoh berhasil dimuat. "
+             << "Total data sekarang: " << jumlahData << endl;
     }
 
     // 7. Informasi aplikasi
@@ -795,6 +938,7 @@ int main() {
         cout << "6. Rekapitulasi (total jam, denda, tagihan, biaya tertinggi)\n";
         cout << "7. Informasi Aplikasi\n";
         cout << "8. Keluar\n";
+        cout << "9. Muat 10 Data Contoh (untuk demonstrasi)\n";
 
         cout << "========================================\n";
 
@@ -832,6 +976,10 @@ int main() {
             case 8:
                 cout << "\nTerima kasih telah "
                      << "menggunakan aplikasi!\n";
+                break;
+
+            case 9:
+                laboratorium.muatDataContoh();
                 break;
 
             default:
